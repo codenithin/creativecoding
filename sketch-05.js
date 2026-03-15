@@ -8,7 +8,7 @@ const settings = {
 
 let manager;
 
-const text = '♡';
+let text = '♡';
 let fontSize = 1200;
 let fontFamily = 'serif'
 

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Coding Gallery</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-bottom: 1px solid #2a2a4a;
+  }
+
+  header h1 {
+    font-size: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  header p {
+    margin-top: 0.5rem;
+    color: #8888aa;
+    font-size: 0.9rem;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 2rem;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #2a2a4a;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    border-color: #4a4a7a;
+  }
+
+  .card-preview {
+    width: 100%;
+    aspect-ratio: 1;
+    border: none;
+    background: #111;
+    pointer-events: none;
+  }
+
+  .card-info {
+    padding: 1rem 1.2rem;
+  }
+
+  .card-info h2 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+
+  .card-info p {
+    font-size: 0.8rem;
+    color: #7777aa;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    margin-top: 0.5rem;
+    background: #2a2a4a;
+    color: #aaaacc;
+  }
+
+  .tag.animated { background: #1a3a2e; color: #4ade80; }
+  .tag.interactive { background: #3a2a1e; color: #fbbf24; }
+
+  /* Fullscreen overlay */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  .overlay.active { display: flex; }
+
+  .overlay iframe {
+    width: 90vw;
+    height: 85vh;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .overlay-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90vw;
+    padding: 0.8rem 0;
+  }
+
+  .overlay-bar h2 {
+    color: #fff;
+    font-weight: 400;
+  }
+
+  .close-btn {
+    background: #2a2a4a;
+    border: 1px solid #4a4a7a;
+    color: #fff;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .close-btn:hover { background: #3a3a5a; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Creative Coding</h1>
+  <p>Generative art sketches &mdash; click any card to view fullscreen</p>
+</header>
+
+<div class="gallery" id="gallery"></div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-bar">
+    <h2 id="overlay-title"></h2>
+    <button class="close-btn" onclick="closeOverlay()">Close (Esc)</button>
+  </div>
+  <iframe id="overlay-frame" sandbox="allow-scripts allow-same-origin"></iframe>
+</div>
+
+<script>
+const sketches = [
+  { file: 'sketch-01', title: 'Grid Squares', desc: 'Nested square grid with random inner squares', tags: ['static'] },
+  { file: 'sketch-01_modify', title: 'Grid Circles', desc: 'Square grid with random inner circles', tags: ['static'] },
+  { file: 'sketch-02', title: 'Radial Composition', desc: 'Rotating rectangles and arcs arranged in a circle', tags: ['static'] },
+  { file: 'sketch-03', title: 'Connected Agents', desc: '40 bouncing agents with distance-based connections', tags: ['animated'] },
+  { file: 'sketch-04', title: 'Noise Field', desc: 'Perlin noise grid with Tweakpane controls', tags: ['animated', 'interactive'] },
+  { file: 'sketch-05', title: 'Heart Typography', desc: 'Heart symbol rendered with ASCII glyphs — type to change', tags: ['interactive'] },
+  { file: 'sketch-05D', title: 'ASCII Typography', desc: 'Text rendered with ASCII art glyphs — type to change', tags: ['interactive'] },
+  { file: 'sketch-skew', title: 'Skewed Rectangles', desc: 'Randomly positioned parallelograms', tags: ['static'] },
+];
+
+const gallery = document.getElementById('gallery');
+
+sketches.forEach(s => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.onclick = () => openOverlay(s);
+
+  const tagsHtml = s.tags.map(t => `<span class="tag ${t}">${t}</span>`).join(' ');
+
+  card.innerHTML = `
+    <iframe class="card-preview" src="${s.file}.html" loading="lazy" tabindex="-1"></iframe>
+    <div class="card-info">
+      <h2>${s.title}</h2>
+      <p>${s.desc}</p>
+      ${tagsHtml}
+    </div>
+  `;
+  gallery.appendChild(card);
+});
+
+function openOverlay(s) {
+  const overlay = document.getElementById('overlay');
+  document.getElementById('overlay-title').textContent = s.title;
+  document.getElementById('overlay-frame').src = s.file + '.html';
+  overlay.classList.add('active');
+}
+
+function closeOverlay() {
+  const overlay = document.getElementById('overlay');
+  overlay.classList.remove('active');
+  document.getElementById('overlay-frame').src = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeOverlay();
+});
+</script>
+
+</body>
+</html>

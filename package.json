@@ -4,6 +4,8 @@
   "description": "",
   "main": "sketch-01.js",
   "scripts": {
+    "build": "node build.js",
+    "serve": "node build.js && cd dist && npx serve .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -13,5 +15,8 @@
     "canvas-sketch": "^0.7.5",
     "canvas-sketch-util": "^1.10.0",
     "tweakpane": "^3.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.4"
   }
 }

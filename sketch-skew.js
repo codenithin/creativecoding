@@ -53,6 +53,7 @@ context.lineTo(rx,ry +h);
 context.lineTo(0,h);
 context.closePath();
 context.stroke();
+context.restore();
 
 }
 
